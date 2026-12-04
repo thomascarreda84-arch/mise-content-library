@@ -33,6 +33,8 @@ Pick **one** option.
 1. In Supabase open **SQL Editor → New query**.
 2. Open `supabase/migrations/20261204000001_init.sql` from this repo, copy the whole file, paste it, click **Run**.
 3. You should see "Success. No rows returned".
+4. Click **New query** again and do the same with `supabase/migrations/20261204000002_search_simple_config.sql`
+   (it improves search on creator handles). Run the two files in this order.
 
 **Option B, with the Supabase CLI (from a terminal in the repo folder):**
 ```bash
