@@ -64,3 +64,29 @@ export async function enqueue(supabase: SupabaseClient, userId: string, itemId: 
   }
   return queued;
 }
+
+/**
+ * Queue one job kind for many items in a few queries (e.g. a 600-line paste).
+ * Handlers re-check the compliance gate (decideEvidence) before calling any AI provider.
+ */
+export async function enqueueMany(supabase: SupabaseClient, userId: string, itemIds: string[], kind: Job["kind"], priority = 6) {
+  let queued = 0;
+  for (let i = 0; i < itemIds.length; i += 200) {
+    const chunk = itemIds.slice(i, i + 200);
+    const { data: active, error } = await supabase
+      .from("jobs")
+      .select("item_id")
+      .eq("user_id", userId)
+      .eq("kind", kind)
+      .in("status", ["queued", "running"])
+      .in("item_id", chunk);
+    if (error) throw error;
+    const busy = new Set((active ?? []).map((r) => r.item_id));
+    const rows = chunk.filter((id) => !busy.has(id)).map((item_id) => ({ user_id: userId, item_id, kind, priority }));
+    if (!rows.length) continue;
+    const { error: insErr } = await supabase.from("jobs").insert(rows);
+    if (insErr && insErr.code !== "23505") throw insErr;
+    if (!insErr) queued += rows.length;
+  }
+  return queued;
+}

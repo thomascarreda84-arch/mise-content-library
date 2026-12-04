@@ -21,3 +21,11 @@ describe("parsePasted", () => {
     expect(r.map((e) => e.note)).toEqual(["from Muse", "salon\nfrom Muse"]);
   });
 });
+
+describe("parsePasted (Muse export format)", () => {
+  it("drops 'No note recorded' and picks up the creator handle", () => {
+    const [e] = parsePasted("https://www.instagram.com/reel/DgfO-CLzuNY/ | No note recorded · Reel by @designby_san · Portfolio site as a virtual shelf · Topic: packaging");
+    expect(e.note).toBe("Reel by @designby_san · Portfolio site as a virtual shelf · Topic: packaging");
+    expect(e.creatorHandle).toBe("designby_san");
+  });
+});
