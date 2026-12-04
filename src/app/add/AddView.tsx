@@ -52,7 +52,7 @@ function PasteForm({ initial }: { initial?: string }) {
   return (
     <form onSubmit={submit} className="card space-y-3 p-5">
       <p className="text-sm text-muted">Paste one or many Instagram post/reel links (one per line is fine). Duplicates are skipped automatically.</p>
-      <textarea className="input min-h-28" value={text} onChange={(e) => setText(e.target.value)} placeholder="https://www.instagram.com/reel/…" required />
+      <textarea className="input min-h-28" value={text} onChange={(e) => setText(e.target.value)} placeholder={"One link per line. Add a note after a | to keep it:\nhttps://www.instagram.com/reel/… | hook idea for MIRA"} required />
       <textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional: why you saved it (this is what makes it searchable and lets AI label it)" />
       <button className="btn-primary" disabled={busy}>{busy ? "Adding…" : "Add"}</button>
       {msg && <p className="text-sm">{msg}</p>}
