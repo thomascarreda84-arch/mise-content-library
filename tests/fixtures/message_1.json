@@ -1,0 +1,12 @@
+{
+  "participants": [{ "name": "Sample User" }],
+  "messages": [
+    { "sender_name": "Sample User", "timestamp_ms": 1764800000000, "content": "for MIRA pricing",
+      "share": { "link": "https://www.instagram.com/reel/DmSAMPLE01/?igsh=xyz", "share_text": "Why I raised my prices â\u0080\u0094 sample caption", "original_content_owner": "sample_dm_creator" } },
+    { "sender_name": "Sample User", "timestamp_ms": 1764700000000,
+      "share": { "link": "https://www.instagram.com/p/DmSAMPLE02/" } },
+    { "sender_name": "Sample User", "timestamp_ms": 1764600000000, "content": "just a text message" }
+  ],
+  "title": "Sample User",
+  "thread_path": "inbox/sampleuser_123"
+}

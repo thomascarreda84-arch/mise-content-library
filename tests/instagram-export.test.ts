@@ -25,6 +25,13 @@ describe("parseInstagramExport", () => {
     expect(r[0].caption).toContain("sample caption");
     expect(r[0].savedAt).toMatch(/^2024-12-0[23]/);
   });
+  it("parses a DM thread from the messages export (posts sent to yourself)", () => {
+    const r = parseInstagramExport(fx("message_1.json"));
+    expect(r).toHaveLength(2);
+    const reel = r.find((x) => x.url.includes("DmSAMPLE01"))!;
+    expect(reel).toMatchObject({ creatorHandle: "sample_dm_creator", savedAt: new Date(1764800000000).toISOString() });
+    expect(reel.caption).toBe("Why I raised my prices — sample caption");
+  });
   it("accepts a plain list of links", () => {
     const r = parseInstagramExport("https://www.instagram.com/p/AAAAA1/\nhttps://www.instagram.com/reel/BBBBB2/\nnope");
     expect(r.map((x) => x.url)).toHaveLength(2);

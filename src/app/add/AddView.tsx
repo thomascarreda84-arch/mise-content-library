@@ -85,6 +85,11 @@ function ImportForm() {
         <li>Choose <strong>Saved</strong> (and Saved collections), date range <strong>All time</strong>, format JSON or HTML.</li>
         <li>When the download is ready, unzip it and upload <code>saved_posts.json</code> (or .html) and <code>saved_collections.json</code> here.</li>
       </ol>
+      <p className="text-muted">
+        <strong>Posts you DM&apos;d to yourself:</strong> in the same export also tick <strong>Messages</strong> (format JSON). Then open
+        <code> your_instagram_activity/messages/inbox/</code>, find the folder named after your own username, and upload every
+        <code> message_*.json</code> in it. Each shared post becomes a library item, dated when you sent it.
+      </p>
       <input type="file" multiple accept=".json,.html,.htm,.csv,.txt" onChange={(e) => setFiles(e.target.files)} />
       <button className="btn-primary" disabled={busy || !files?.length}>{busy ? "Importing…" : "Import"}</button>
       {msg && <p>{msg}</p>}
