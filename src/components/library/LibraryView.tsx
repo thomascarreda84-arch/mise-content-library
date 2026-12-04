@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { LibraryItem, LibraryResult } from "@/lib/search";
 import { DIMENSIONS, FORMATS, STATUSES, prettyValue } from "@/lib/taxonomy";
 import type { LibraryFilters, SortKey } from "@/lib/types";
@@ -31,9 +31,25 @@ function toggle(list: string[] | undefined, v: string) {
   return [...s];
 }
 
+const PREVIEW_KEY = "mise.livePreviews";
+function subscribePreviews(cb: () => void) {
+  window.addEventListener(PREVIEW_KEY, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(PREVIEW_KEY, cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+const readPreviews = () => localStorage.getItem(PREVIEW_KEY) !== "0";
+
 export function LibraryView({ collectionId, title }: { collectionId?: string; title?: string }) {
   const router = useRouter();
   const [view, setView] = useState<"grid" | "list" | "swipe">("grid");
+  const livePreviews = useSyncExternalStore(subscribePreviews, readPreviews, () => true);
+  const setLivePreviews = (on: boolean) => {
+    localStorage.setItem(PREVIEW_KEY, on ? "1" : "0");
+    window.dispatchEvent(new Event(PREVIEW_KEY));
+  };
   const [q, setQ] = useState("");
   const [mode, setMode] = useState<"keyword" | "ask">("ask");
   const [submittedQ, setSubmittedQ] = useState("");
@@ -140,6 +156,11 @@ export function LibraryView({ collectionId, title }: { collectionId?: string; ti
             <button key={v} onClick={() => setView(v)} className={`rounded-full px-3 py-1 capitalize ${view === v ? "bg-stone-900 text-white" : ""}`}>{v}</button>
           ))}
         </div>
+        {view === "grid" && (
+          <button className="btn" onClick={() => setLivePreviews(!livePreviews)} aria-pressed={livePreviews} title="Show each post's live Instagram embed in the grid (display only, nothing is stored)">
+            Live previews: {livePreviews ? "on" : "off"}
+          </button>
+        )}
         <button className="btn" onClick={() => setShowFilters((s) => !s)}>Filters{activeFilterCount ? ` (${activeFilterCount})` : ""}</button>
         <select className="btn" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort">
           {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -216,6 +237,7 @@ export function LibraryView({ collectionId, title }: { collectionId?: string; ti
                   key={i.id}
                   item={i}
                   view={view}
+                  livePreview={livePreviews}
                   selected={selected.has(i.id)}
                   onToggle={() => setSelected((s) => new Set(toggle([...s], i.id)))}
                 />
