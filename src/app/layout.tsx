@@ -18,6 +18,7 @@ export const viewport: Viewport = { themeColor: "#faf8f5" };
 
 const NAV = [
   ["/", "Library"],
+  ["/quick", "Quick add"],
   ["/add", "Add"],
   ["/collections", "Collections"],
   ["/seed", "Seed post"],
