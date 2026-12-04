@@ -1,6 +1,7 @@
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { SettingsActions } from "./SettingsActions";
+import { PasswordForm } from "./PasswordForm";
 
 
 export default async function SettingsPage() {
@@ -12,6 +13,12 @@ export default async function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <h1 className="font-serif text-2xl">Settings</h1>
+
+      <section className="card space-y-2 p-5 text-sm">
+        <div className="label-sm">Sign-in password</div>
+        <p className="text-muted">Signed in as {auth.user!.email}. Set a password so you can sign in on your phone or another browser without waiting for an email link.</p>
+        <PasswordForm />
+      </section>
 
       <section className="card space-y-2 p-5 text-sm">
         <div className="label-sm">Export</div>
