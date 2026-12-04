@@ -130,6 +130,8 @@ so nothing finished is redone.
 | Symptom | Fix |
 |---|---|
 | Redirected to `/setup` | Supabase env vars missing. Add them and redeploy/restart. |
+| "Email rate limit exceeded" | Supabase's built-in email sends only ~2 per hour. Wait an hour, or set up custom SMTP (Authentication → Emails). Once signed in, add a password in **Settings → Sign-in password** so other devices don't need an email. |
+| Email link fails on a phone | Links only work in the browser that requested them. Sign in with a password (Settings → Sign-in password), or, with custom SMTP set up, change the Magic Link template link to `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email`. |
 | Magic link opens an error page | Add `/auth/callback` to Supabase Redirect URLs (step 3). |
 | Embed shows "didn't load" | The post is private, deleted, has embeds off, or an ad-blocker blocks instagram.com. Mark it unavailable to keep it as a tombstone. |
 | Jobs stuck in "queued" | Nothing is ticking the queue (step 7), or a provider is paused (see `/admin`). |
