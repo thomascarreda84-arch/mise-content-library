@@ -55,7 +55,7 @@ export async function ingestLinks(
     const codes = chunk.map(({ p }) => p.shortcode);
     const { data: existing, error } = await supabase
       .from("items")
-      .select("id, platform, shortcode, saved_at, caption, creator_handle")
+      .select("id, platform, shortcode, saved_at, caption, creator_handle, user_note")
       .eq("user_id", userId)
       .in("shortcode", codes);
     if (error) throw error;
@@ -71,6 +71,7 @@ export async function ingestLinks(
         const patch: Record<string, unknown> = {};
         if (!prev.saved_at && e.savedAt) patch.saved_at = e.savedAt;
         if (!prev.caption && e.caption) patch.caption = e.caption;
+        if (!prev.user_note && e.note) patch.user_note = e.note;
         if (!prev.creator_handle && (e.creatorHandle || p.creatorHandle)) patch.creator_handle = e.creatorHandle ?? p.creatorHandle;
         if (Object.keys(patch).length) {
           await supabase.from("items").update(patch).eq("id", prev.id).eq("user_id", userId);
