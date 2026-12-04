@@ -11,6 +11,16 @@ export interface ExportedSave {
   collection: string | null;
 }
 
+/** Meta's JSON exports store UTF-8 text as Latin-1 escapes ("\u00e2\u0080\u0099"); undo that when it applies. */
+export function fixMetaText(t: string): string {
+  if (!/[\u0080-\u00ff]/.test(t) || /[^\u0000-\u00ff]/.test(t)) return t;
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(t, (c) => c.charCodeAt(0)));
+  } catch {
+    return t;
+  }
+}
+
 function toIso(ts: unknown): string | null {
   if (typeof ts === "number" && Number.isFinite(ts)) {
     const ms = ts > 1e12 ? ts : ts * 1000;
@@ -66,13 +76,26 @@ function walkJson(node: unknown, ctx: { title: string | null; collection: string
     }
   }
 
+  // Messages export (inbox/<thread>/message_1.json): posts you sent in DMs, e.g. to yourself.
+  // { sender_name, timestamp_ms, share: { link, share_text, original_content_owner } }
+  const share = obj.share as { link?: unknown; share_text?: unknown; original_content_owner?: unknown } | undefined;
+  if (share && typeof share === "object" && typeof share.link === "string" && parseLink(share.link)) {
+    out.push({
+      url: share.link,
+      savedAt: toIso(obj.timestamp_ms ?? obj.timestamp),
+      creatorHandle: typeof share.original_content_owner === "string" ? fixMetaText(share.original_content_owner) : null,
+      caption: typeof share.share_text === "string" && share.share_text.trim() ? fixMetaText(share.share_text.trim()) : null,
+      collection: ctx.collection,
+    });
+  }
+
   // Newer exports: { media_list_data: [{ uri }], ... } or { href, timestamp }
   if (typeof obj.href === "string" && parseLink(obj.href)) {
     out.push({ url: obj.href, savedAt: toIso(obj.timestamp), creatorHandle: title, caption: null, collection });
   }
 
   for (const [k, v] of Object.entries(obj)) {
-    if (k === "string_map_data") continue;
+    if (k === "string_map_data" || k === "share") continue;
     if (v && typeof v === "object") walkJson(v, { title, collection }, out);
   }
   return header;
