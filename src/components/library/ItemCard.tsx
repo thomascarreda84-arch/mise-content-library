@@ -27,11 +27,13 @@ export function ItemCard({
   view,
   selected,
   onToggle,
+  livePreview = false,
 }: {
   item: LibraryItem;
   view: "grid" | "list";
   selected: boolean;
   onToggle: () => void;
+  livePreview?: boolean;
 }) {
   const tomb = Boolean(item.tombstoned_at) || item.availability === "embed_unavailable";
   const keyLabels = item.labels.filter((l) => ["hook_type", "format_detail", "proof_type", "cta", "topic"].includes(l.dimension)).slice(0, view === "grid" ? 4 : 8);
@@ -59,9 +61,22 @@ export function ItemCard({
       <input type="checkbox" checked={selected} onChange={onToggle} aria-label="Select" className="absolute left-2 top-2 z-10 h-4 w-4" />
       <Link href={`/items/${item.id}`} className="flex flex-1 flex-col">
         <div className="relative flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200">
-          {item.cover_url ? (
+          {item.cover_url && item.cover_kind === "video" ? (
+            // First frame of YOUR uploaded video (private signed URL).
+            <video src={`${item.cover_url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+          ) : item.cover_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={item.cover_url} alt="" className="h-full w-full object-cover" />
+          ) : livePreview && !tomb && item.platform === "instagram" && item.shortcode ? (
+            // Instagram's official embed, rendered live for display only. Nothing from it is read or stored.
+            <iframe
+              src={`https://www.instagram.com/p/${encodeURIComponent(item.shortcode)}/embed/`}
+              title="Instagram preview"
+              loading="lazy"
+              scrolling="no"
+              tabIndex={-1}
+              className="pointer-events-none absolute inset-0 h-full w-full border-0 bg-white"
+            />
           ) : (
             <div className="px-4 text-center">
               <div className="text-4xl text-stone-400">{FORMAT_ICON[item.format]}</div>

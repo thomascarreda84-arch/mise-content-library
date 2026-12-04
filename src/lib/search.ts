@@ -15,7 +15,7 @@ export interface LibraryQuery {
   offset?: number;
 }
 
-export type LibraryItem = Item & { labels: Label[]; pending_labels: number; why?: string; cover_url?: string | null };
+export type LibraryItem = Item & { labels: Label[]; pending_labels: number; why?: string; cover_url?: string | null; cover_kind?: "image" | "video" | null };
 
 export interface LibraryResult {
   items: LibraryItem[];
@@ -178,15 +178,18 @@ export async function queryLibrary(supabase: SupabaseClient, userId: string, que
   // Covers come ONLY from the user's own uploads (signed URLs to the private bucket),
   // never from Instagram thumbnails.
   const covers = new Map<string, string>();
+  const videoCover = new Set<string>();
   if (ids.length) {
     const { data: assets } = await supabase
       .from("media_assets")
       .select("item_id, storage_path, position, kind")
       .in("item_id", ids)
-      .in("kind", ["slide", "image", "screenshot"])
+      .in("kind", ["slide", "image", "screenshot", "video"])
       .order("position");
+    // Prefer an image (slide/screenshot) as the cover; fall back to the first frame of an uploaded video.
     const first = new Map<string, string>();
-    for (const a of assets ?? []) if (!first.has(a.item_id)) first.set(a.item_id, a.storage_path);
+    for (const a of assets ?? []) if (a.kind !== "video" && !first.has(a.item_id)) first.set(a.item_id, a.storage_path);
+    for (const a of assets ?? []) if (a.kind === "video" && !first.has(a.item_id)) { first.set(a.item_id, a.storage_path); videoCover.add(a.item_id); }
     if (first.size) {
       const { data: signed } = await supabase.storage.from("media").createSignedUrls([...first.values()], 3600);
       const byPath = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
@@ -201,6 +204,7 @@ export async function queryLibrary(supabase: SupabaseClient, userId: string, que
     return {
       ...i,
       cover_url: covers.get(i.id) ?? null,
+      cover_kind: covers.has(i.id) ? (videoCover.has(i.id) ? "video" : "image") : null,
       labels: ls.filter((l) => l.review_state === "approved"),
       pending_labels: ls.filter((l) => l.review_state === "pending").length,
     };
